@@ -1,4 +1,5 @@
 import { useCallback, useState } from 'react';
+import { AccountantDashboard } from './components/AccountantDashboard';
 import { ClientMagicLinkView } from './components/ClientMagicLinkView';
 import { Toast, type ToastMessage } from './components/Toast';
 import { TopBar } from './components/TopBar';
@@ -10,11 +11,15 @@ export default function App() {
     state,
     setLocale,
     setMode,
+    setActiveClientId,
     startScanningDoc,
     completeDemoClearUpload,
     completeRealFileUpload,
     markBlurryDemo,
     toggleNoActivity,
+    approveDoc,
+    rejectDoc,
+    markCompanyReminded,
     resetDemo,
   } = useDocuChaseStore();
   const [toast, setToast] = useState<ToastMessage | null>(null);
@@ -35,6 +40,14 @@ export default function App() {
     resetDemo();
     showToast(t.resetDoneToast, 'info');
   }, [resetDemo, showToast, t.resetDoneToast]);
+
+  const handleOpenClientPhone = useCallback(
+    (companyId: string) => {
+      setActiveClientId(companyId);
+      setMode('client');
+    },
+    [setActiveClientId, setMode]
+  );
 
   return (
     <div className="min-h-screen bg-[#FAF9F5] text-[#141413]">
@@ -61,10 +74,16 @@ export default function App() {
             onNotify={showToast}
           />
         ) : (
-          <section className="rounded-3xl border border-[#E8E6DC] bg-white p-6 shadow-xs">
-            <h1 className="font-serif text-3xl text-[#141413]">{t.dashboardTitle}</h1>
-            <p className="mt-1 text-sm text-[#5E5D59]">{t.dashboardSubtitle}</p>
-          </section>
+          <AccountantDashboard
+            companies={state.companies}
+            locale={state.locale}
+            t={t}
+            onApproveDoc={approveDoc}
+            onRejectDoc={rejectDoc}
+            onOpenClientPhone={handleOpenClientPhone}
+            onMarkReminded={markCompanyReminded}
+            onNotify={showToast}
+          />
         )}
       </main>
 
